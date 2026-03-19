@@ -1,0 +1,43 @@
+oven:
+  size: [500, 500, 300]   # mm [x, y, z]
+  grid_spacing: 10         # mm
+  wall_temp_loss: 5.0      # W/(m²·K) 壁面散熱係數（隔熱效果）
+  ambient_temp: 25.0       # °C 環境溫度
+
+heaters:
+  - id: heater_top
+    # 加熱絲沿 X 方向，位於頂部中央
+    start: [50,  250, 280]   # mm [x, y, z]
+    end:   [450, 250, 280]
+    max_power: 2000          # W
+
+  - id: heater_bottom
+    start: [50,  250, 20]
+    end:   [450, 250, 20]
+    max_power: 2000          # W
+
+# 溫控設定點曲線：[時間(秒), 目標溫度(°C)]
+# 控制器會自動調整加熱絲功率以跟隨此曲線
+setpoint_curve:
+  - [0,    25]
+  - [60,  200]
+  - [300, 220]
+  - [600, 220]
+
+fans:
+  - id: fan_back
+    # 風扇位於後壁中央，往 +Y 方向吹（由後往前）
+    position: [250, 10, 150]    # mm 風扇中心
+    direction: [0, 1, 0]        # 吹風方向（單位向量）
+    flow_rate: 0.02             # m³/s
+    radius: 60                  # mm 風扇半徑
+
+simulation:
+  duration: 600      # 模擬總時間（秒）
+  dt: 0.05           # 時間步長（秒）
+  save_interval: 5   # 每幾秒儲存一個快照
+
+output:
+  path: ./output
+  animation_fps: 15
+  animation_file: oven_simulation.mp4
