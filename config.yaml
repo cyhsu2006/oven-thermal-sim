@@ -1,43 +1,38 @@
 oven:
-  size: [500, 500, 300]   # mm [x, y, z]
+  size: [500, 500, 1000]  # mm [x, y, z]  高度改為 1000mm
   grid_spacing: 10         # mm
-  wall_temp_loss: 5.0      # W/(m²·K) 壁面散熱係數（隔熱效果）
-  ambient_temp: 25.0       # °C 環境溫度
+  wall_temp_loss: 0.3      # W/(m²·K)  隔熱較好，散熱較慢
+  ambient_temp: 25.0       # °C
 
 heaters:
-  - id: heater_top
-    # 加熱絲沿 X 方向，位於頂部中央
-    start: [50,  250, 280]   # mm [x, y, z]
-    end:   [450, 250, 280]
-    max_power: 2000          # W
-
-  - id: heater_bottom
-    start: [50,  250, 20]
-    end:   [450, 250, 20]
-    max_power: 2000          # W
+  # ── 下加熱絲（蛇行管，z=20mm，靠近底部）─────────────────────────────
+  - {id: bot_h1, start: [ 20,  50, 20], end: [480,  50, 20], max_power: 333, surface_temp: 550}
+  - {id: bot_t1, start: [480,  50, 20], end: [480, 150, 20], max_power:  83, surface_temp: 550}
+  - {id: bot_h2, start: [480, 150, 20], end: [ 20, 150, 20], max_power: 333, surface_temp: 550}
+  - {id: bot_t2, start: [ 20, 150, 20], end: [ 20, 250, 20], max_power:  83, surface_temp: 550}
+  - {id: bot_h3, start: [ 20, 250, 20], end: [480, 250, 20], max_power: 333, surface_temp: 550}
+  - {id: bot_t3, start: [480, 250, 20], end: [480, 350, 20], max_power:  83, surface_temp: 550}
+  - {id: bot_h4, start: [480, 350, 20], end: [ 20, 350, 20], max_power: 333, surface_temp: 550}
+  - {id: bot_t4, start: [ 20, 350, 20], end: [ 20, 450, 20], max_power:  83, surface_temp: 550}
+  - {id: bot_h5, start: [ 20, 450, 20], end: [480, 450, 20], max_power: 333, surface_temp: 550}
 
 # 溫控設定點曲線：[時間(秒), 目標溫度(°C)]
-# 控制器會自動調整加熱絲功率以跟隨此曲線
 setpoint_curve:
-  - [0,    25]
-  - [60,  200]
-  - [300, 220]
-  - [600, 220]
+  - [0,   25]
+  - [300, 25]
 
-fans:
-  - id: fan_back
-    # 風扇位於後壁中央，往 +Y 方向吹（由後往前）
-    position: [250, 10, 150]    # mm 風扇中心
-    direction: [0, 1, 0]        # 吹風方向（單位向量）
-    flow_rate: 0.02             # m³/s
-    radius: 60                  # mm 風扇半徑
+fans: []
+
+thermostat:
+  setpoint: 200.0    # °C 目標溫度
+  hysteresis: 10.0   # °C 低於設定點此值後重啟加熱管
 
 simulation:
-  duration: 600      # 模擬總時間（秒）
-  dt: 0.05           # 時間步長（秒）
-  save_interval: 5   # 每幾秒儲存一個快照
+  duration: 600      # 10分鐘模擬
+  dt: 0.05           # 時間步長（秒，CFL 會自動調整）
+  save_interval: 0.0333  # 每1/30秒一幀 = 18000幀，對應30fps正常速播放10分鐘
 
 output:
   path: ./output
-  animation_fps: 15
+  animation_fps: 30
   animation_file: oven_simulation.mp4

@@ -77,7 +77,7 @@ def heater_power_at_time(heater_cfg, t):
     return heater_cfg['max_power'] * ratio
 
 
-def build_heater_kernel(shape, heater_cfgs, dx_mm, sigma_cells=5.0):
+def build_heater_kernel(shape, heater_cfgs, dx_mm, sigma_cells=10.0):
     """
     預計算每個加熱絲的歸一化空間分佈核（單位：m⁻³）。
     使用 Gaussian 擴散，避免點源爆炸。
@@ -113,7 +113,7 @@ def build_heater_kernel(shape, heater_cfgs, dx_mm, sigma_cells=5.0):
     return kernels
 
 
-def build_radiation_kernel(shape, heater_cfgs, dx_mm, r_scale=6.0):
+def build_radiation_kernel(shape, heater_cfgs, dx_mm, r_scale=4.0):
     """
     輻射熱核：以加熱絲為中心，用距離平方衰減，
     只在加熱絲功率比例的 30% 作為輻射。
@@ -147,8 +147,3 @@ def build_radiation_kernel(shape, heater_cfgs, dx_mm, r_scale=6.0):
     return kernels
 
 
-def heater_power_at_time(heater_cfg, t):
-    """根據加熱曲線插值計算當前功率（W）"""
-    curve = np.array(heater_cfg['power_curve'])
-    ratio = np.interp(t, curve[:, 0], curve[:, 1])
-    return heater_cfg['max_power'] * ratio

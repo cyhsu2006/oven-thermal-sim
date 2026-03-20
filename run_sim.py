@@ -37,6 +37,13 @@ def run_simulation(config, output_dir):
     save_every = max(1, int(save_interval / dt))
 
     os.makedirs(output_dir, exist_ok=True)
+
+    # 速度場是靜態的，儲存一次供視覺化使用
+    Ux, Uy, Uz = solver.get_velocity_numpy()
+    np.savez_compressed(os.path.join(output_dir, 'velocity.npz'),
+                        Ux=Ux, Uy=Uy, Uz=Uz,
+                        dx_mm=config['oven']['grid_spacing'])
+
     snap_count = 0
     t = 0.0
     t_start = time.time()
@@ -51,7 +58,8 @@ def run_simulation(config, output_dir):
         if step % save_every == 0 or step == n_steps - 1:
             T_np = solver.get_T_numpy()
             snap_path = os.path.join(output_dir, f"snap_{snap_count:04d}.npz")
-            np.savez_compressed(snap_path, T=T_np.astype(np.float32), t=t)
+            np.savez_compressed(snap_path, T=T_np.astype(np.float32), t=t,
+                                heater_on=solver.heater_on)
             snap_count += 1
 
             # 即時統計
@@ -70,14 +78,14 @@ def run_simulation(config, output_dir):
 
 
 def run_render(config, output_dir):
-    from src.visualizer import snapshots_to_animation
+    from src.visualizer import snapshots_to_animation_fast
 
     anim_cfg = config['output']
     out_file = os.path.join(output_dir, anim_cfg['animation_file'])
     fps = anim_cfg['animation_fps']
 
     print(f"\n開始渲染動畫...")
-    snapshots_to_animation(output_dir, out_file, config, fps=fps)
+    snapshots_to_animation_fast(output_dir, out_file, config, fps=fps)
 
 
 def main():
